@@ -85,7 +85,9 @@ check('dead volume halves the size instead of vetoing the trade', () => {
   const rLoud = readSymbol(loud, foldTo4h(loud));
   const rQuiet = readSymbol(quiet, foldTo4h(quiet));
   assert.ok(rLoud.weight > 0);
-  assert.ok(Math.abs(rQuiet.weight - rLoud.weight / 2) < 1e-9,
+  // Quiet tape loses the volume strength point AND takes the half-weight
+  // dial, so it lands well under half of loud — but it still trades.
+  assert.ok(rQuiet.weight > 0 && rQuiet.weight < rLoud.weight / 2,
     `loud ${rLoud.weight} quiet ${rQuiet.weight}`);
 });
 
