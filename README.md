@@ -15,14 +15,15 @@ single dollar goes to work.
 
 - **Universe:** BTC-USD, ETH-USD, SOL-USD on predicted.gg paper markets,
   long-only (the venue is cash-only).
-- **Entry gate, all four required:** 4h EMA20 above EMA50; 1h MACD
-  histogram positive with RSI14 in the 43-68 band; the last completed
-  hour's volume at least 0.8x its 20-hour average; reward/risk of at
-  least 1.5 (room to
-  the 24h high or 2x ATR, against a 1.2x ATR stop distance).
-- **Sizing:** 4-8% of equity per symbol by signal strength, 18% gross
-  cap. MPPM at gamma=10 taxes variance hard, so the book stays small on
-  purpose — par is a real opponent in a one-day race.
+- **Entry gate:** 4h EMA20 above EMA50; 1h MACD histogram positive
+  with RSI14 in the 43-68 band; reward/risk of at least 1.5 (room to
+  the 24h high or 2x ATR, against a 1.2x ATR stop distance). The last
+  completed hour's volume against its 20-hour average sets the size
+  dial: full weight at 0.8x or better, half weight on a quiet tape.
+- **Sizing:** 8-16% of equity per symbol by signal strength, 36% gross
+  cap; a quiet tape (volume under 0.8x) trades at half weight. The
+  equity lock bounds the day, so size is real enough to reach it —
+  par is a real opponent in a one-day race, and so is timidity.
 - **Exits:** RSI above 72 (overheated) or a broken trend sends a symbol
   flat. An equity lock flattens everything at +0.4% (once the fill gate
   is covered) or -0.4% on the day. No new entries after 10:30Z, fully

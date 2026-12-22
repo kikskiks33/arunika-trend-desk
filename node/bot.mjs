@@ -16,7 +16,11 @@
 //     leaning on a dead tape.
 //   * Reward/risk >= 1.5 before opening or adding: room to the 24h high
 //     (or 2x ATR, whichever is bigger) against a 1.2x ATR stop distance.
-// Sizing: 4-8% of equity per symbol by signal strength, 18% gross cap.
+// Sizing: 8-16% of equity per symbol by signal strength, 36% gross cap.
+// The equity lock is what bounds the day, so size can afford to be real:
+// at 18% gross the +0.4% lock needs a +2.2% basket move in 24h, which
+// mostly means never locking at all. A quiet tape (volume under 0.8x)
+// still trades, at half weight — participation is a dial, not a door.
 // Equity lock: +0.4% on the day -> flatten and stop (once the fill gate
 // is safely covered); -0.4% -> flatten and stop, no revenge trades.
 // A tiny $30 pulse trade every cycle until we hold 14 fills keeps the
@@ -35,7 +39,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const SYMBOLS = ['BTC-USD', 'ETH-USD', 'SOL-USD'];
-export const GROSS_CAP = 0.18;          // most of the book we ever put to work
+export const GROSS_CAP = 0.36;          // most of the book we ever put to work
 export const LOCK_UP = 0.004;           // +0.4% equity: take it and go home
 export const LOCK_DOWN = -0.004;        // -0.4% equity: same, other direction
 export const PULSE_NOTIONAL = 30;       // dollars per gate-keeping pulse
@@ -143,8 +147,9 @@ export function readSymbol(hourly, fourHourly) {
 
   let weight = 0;
   const momentumOk = hist > 0 && rsi >= 43 && rsi <= 68;
-  if (trend4Up && momentumOk && volRatio >= 0.8 && rr >= 1.5) {
-    weight = 0.04 + 0.02 * (strength - 1); // 4% base, up to 8% when all three agree hard
+  if (trend4Up && momentumOk && rr >= 1.5) {
+    weight = 0.08 + 0.04 * (strength - 1); // 8% base, up to 16% when all three agree hard
+    if (volRatio < 0.8) weight *= 0.5;     // quiet tape: half size, not no size
     if (rsi > 64) weight *= 0.6;           // getting warm: lean, don't lunge
   }
   const overheated = rsi > 72;

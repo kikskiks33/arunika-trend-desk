@@ -68,7 +68,7 @@ check('a healthy uptrend earns a position', () => {
   const r = readSymbol(hourly, foldTo4h(hourly));
   assert.equal(r.trend4Up, true);
   assert.ok(r.weight > 0, `weight ${r.weight} rsi ${r.rsi} hist ${r.hist} rr ${r.rr}`);
-  assert.ok(r.weight <= 0.08);
+  assert.ok(r.weight <= 0.16);
 });
 
 check('a downtrend earns nothing and reads broken', () => {
@@ -78,20 +78,24 @@ check('a downtrend earns nothing and reads broken', () => {
   assert.equal(r.broken, true);
 });
 
-check('dead volume keeps the desk out even in an uptrend', () => {
-  const hourly = walkTape(300, 100, 0.06, 0.55, 4);
-  hourly[hourly.length - 2].volume = 10; // last completed hour went quiet
-  const r = readSymbol(hourly, foldTo4h(hourly));
-  assert.equal(r.weight, 0);
+check('dead volume halves the size instead of vetoing the trade', () => {
+  const loud = walkTape(300, 100, 0.06, 0.55, 4);
+  const quiet = walkTape(300, 100, 0.06, 0.55, 4);
+  quiet[quiet.length - 2].volume = 10; // last completed hour went quiet
+  const rLoud = readSymbol(loud, foldTo4h(loud));
+  const rQuiet = readSymbol(quiet, foldTo4h(quiet));
+  assert.ok(rLoud.weight > 0);
+  assert.ok(Math.abs(rQuiet.weight - rLoud.weight / 2) < 1e-9,
+    `loud ${rLoud.weight} quiet ${rQuiet.weight}`);
 });
 
 check('gross cap trims the third symbol, never the first two', () => {
-  const strong = { weight: 0.08, broken: false, overheated: false };
+  const strong = { weight: 0.16, broken: false, overheated: false };
   const targets = targetWeights({ 'BTC-USD': strong, 'ETH-USD': strong, 'SOL-USD': strong });
   const gross = Object.values(targets).reduce((a, b) => a + b, 0);
-  assert.ok(Math.abs(gross - 0.18) < 1e-9, `gross ${gross}`);
-  assert.equal(targets['BTC-USD'], 0.08);
-  assert.ok(Math.abs(targets['SOL-USD'] - 0.02) < 1e-9);
+  assert.ok(Math.abs(gross - 0.36) < 1e-9, `gross ${gross}`);
+  assert.equal(targets['BTC-USD'], 0.16);
+  assert.ok(Math.abs(targets['SOL-USD'] - 0.04) < 1e-9);
 });
 
 check('overheated and broken symbols are sent to zero', () => {
